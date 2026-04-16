@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CFP® – Módulo IV · Gestão de Riscos & Seguros</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: Georgia, ‘Times New Roman’, serif;
+background: #0f1117;
+color: #e8e0d0;
+min-height: 100vh;
+}
+
+/* ── Header ── */
+#header {
+background: #1a1d27;
+border-bottom: 1px solid #2a2d3a;
+padding: 10px 16px;
+position: sticky;
+top: 0;
+z-index: 100;
+}
+#header-inner {
+max-width: 720px;
+margin: 0 auto;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+flex-wrap: wrap;
+}
+#header h1 { color: #c8a96e; font-size: 0.9rem; letter-spacing: 0.05em; }
+#header p  { color: #3a7a3a; font-size: 0.7rem; margin-top: 2px; }
+#header-right { display: flex; align-items: center; gap: 10px; }
+#counter { color: #9090a0; font-size: 0.82rem; }
+#score-badge {
+background: #2d4a2d; color: #6fcf6f;
+font-size: 0.72rem; padding: 2px 10px;
+border-radius: 20px; border: 1px solid rgba(111,207,111,0.2);
+}
+#btn-reset {
+background: transparent; border: 1px solid #3a3a4a;
+border-radius: 6px; color: #5a5a6a;
+font-size: 0.7rem; padding: 3px 8px; cursor: pointer;
+}
+
+/* ── Progress bar ── */
+#progress-bar-wrap { height: 3px; background: #2a2d3a; }
+#progress-bar { height: 3px; background: #c8a96e; transition: width 0.4s ease; }
+
+/* ── Filters ── */
+#filters {
+background: #13151f;
+border-bottom: 1px solid #2a2d3a;
+padding: 8px 16px;
+overflow-x: auto;
+}
+#filters-inner {
+max-width: 720px; margin: 0 auto;
+display: flex; gap: 6px;
+}
+.filter-btn {
+padding: 4px 14px; border-radius: 20px; border: none;
+font-size: 0.78rem; cursor: pointer; white-space: nowrap;
+font-family: Georgia, serif;
+background: #1a1d27; color: #7a7a8c;
+transition: all 0.15s;
+}
+.filter-btn.active { background: #c8a96e; color: #0f1117; font-weight: 700; }
+
+/* ── Map ── */
+#map-wrap {
+background: #13151f;
+border-bottom: 1px solid #2a2d3a;
+padding: 8px 16px;
+}
+#map-inner { max-width: 720px; margin: 0 auto; }
+#map-dots { display: flex; flex-wrap: wrap; gap: 3px; }
+.dot {
+width: 14px; height: 14px; border-radius: 3px;
+background: #2a2d3a; border: 2px solid transparent;
+cursor: pointer; transition: all 0.1s; flex-shrink: 0;
+}
+.dot.correct  { background: #2d5a2d; }
+.dot.wrong    { background: #5a2d2d; }
+.dot.seen     { background: #3a3a2d; }
+.dot.current  { border-color: #c8a96e; }
+#map-legend {
+display: flex; gap: 12px; margin-top: 5px;
+font-size: 0.68rem; color: #4a4a5a; flex-wrap: wrap;
+}
+#map-legend span:last-child { margin-left: auto; color: #c8a96e; }
+
+/* ── Main ── */
+#main {
+max-width: 720px; margin: 0 auto;
+padding: 20px 16px 80px;
+}
+
+/* ── Badge ── */
+#q-badges { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.badge {
+background: #1a1d27; border: 1px solid #2a2d3a;
+font-size: 0.72rem; padding: 2px 10px; border-radius: 20px;
+}
+.badge-sim { color: #c8a96e; }
+.badge-id  { color: #5a5a6a; }
+
+/* ── Question card ── */
+#q-card {
+background: #1a1d27; border: 1px solid #2a2d3a;
+border-radius: 12px; padding: 20px; margin-bottom: 12px;
+}
+#q-text {
+line-height: 1.75; font-size: 0.92rem; color: #ddd8c8;
+white-space: pre-line;
+}
+
+/* ── Alternatives ── */
+#alts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.alt-btn {
+display: flex; align-items: flex-start; gap: 10px;
+padding: 12px 14px; background: #1a1d27;
+border: 1px solid #2a2d3a; border-radius: 10px;
+cursor: pointer; text-align: left; transition: all 0.15s;
+font-family: Georgia, serif; width: 100%;
+}
+.alt-btn:hover:not(.disabled) { border-color: #4a7ab0; background: #1e2a3a; }
+.alt-btn.selected { border-color: #4a7ab0; background: #1e2a3a; }
+.alt-btn.correct  { border-color: #4a9a4a !important; background: #1e3a1e !important; }
+.alt-btn.wrong    { border-color: #9a4a4a !important; background: #3a1e1e !important; }
+.alt-btn.dim      { border-color: #2a2d3a; }
+.alt-btn.disabled { cursor: default; }
+
+.letter-circle {
+min-width: 26px; height: 26px; border-radius: 50%;
+border: 1.5px solid currentColor;
+display: flex; align-items: center; justify-content: center;
+font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+}
+.alt-text { font-size: 0.87rem; line-height: 1.6; flex: 1; }
+.check-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+.alt-btn            .letter-circle, .alt-btn            .alt-text { color: #c8c0b0; }
+.alt-btn.selected   .letter-circle, .alt-btn.selected   .alt-text { color: #90b0d0; }
+.alt-btn.correct    .letter-circle, .alt-btn.correct    .alt-text { color: #90d090; font-weight: 600; }
+.alt-btn.wrong      .letter-circle, .alt-btn.wrong      .alt-text { color: #d09090; }
+.alt-btn.dim        .letter-circle, .alt-btn.dim        .alt-text { color: #5a5a6a; }
+
+/* ── Feedback ── */
+#feedback {
+border-radius: 10px; padding: 14px; margin-bottom: 12px;
+display: none;
+}
+#feedback.correct { background: #1a2d1a; border: 1px solid #4a9a4a; }
+#feedback.wrong   { background: #2d1a1a; border: 1px solid #9a4a4a; }
+#feedback-title { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-weight: 700; font-size: 0.85rem; }
+#feedback.correct #feedback-title { color: #6fcf6f; }
+#feedback.wrong   #feedback-title { color: #cf6f6f; }
+#feedback-text { font-size: 0.8rem; color: #9090a0; line-height: 1.5; }
+#feedback-text strong { color: #c8a96e; }
+
+/* ── Nav buttons ── */
+#nav { display: flex; gap: 10px; }
+#btn-prev {
+padding: 12px 18px; border-radius: 8px;
+border: 1px solid #2a2d3a; background: transparent;
+color: #7a7a8c; cursor: pointer; font-size: 0.85rem;
+font-family: Georgia, serif;
+}
+#btn-prev:disabled { color: #3a3a4a; cursor: not-allowed; }
+#btn-confirm {
+flex: 1; padding: 13px; border-radius: 8px; border: none;
+background: #c8a96e; color: #0f1117;
+font-weight: 700; font-size: 0.9rem; cursor: pointer;
+font-family: Georgia, serif; transition: opacity 0.2s;
+}
+#btn-confirm:disabled { background: #2a2d3a; color: #4a4a5a; cursor: not-allowed; }
+#btn-reveal {
+padding: 12px 14px; border-radius: 8px;
+border: 1px solid #2a2d3a; background: transparent;
+color: #5a5a6a; cursor: pointer; font-size: 0.8rem;
+font-family: Georgia, serif;
+}
+#btn-next {
+flex: 1; padding: 13px; border-radius: 8px; border: none;
+background: #c8a96e; color: #0f1117;
+font-weight: 700; font-size: 0.9rem; cursor: pointer;
+font-family: Georgia, serif;
+}
+
+/* ── Finished screen ── */
+#finished-screen {
+display: none;
+min-height: 100vh; align-items: center; justify-content: center;
+padding: 16px;
+}
+#finished-card {
+background: #1a1d27; border-radius: 16px; padding: 32px;
+max-width: 480px; width: 100%; text-align: center;
+border: 1px solid #2a2d3a;
+}
+#finished-emoji { font-size: 56px; margin-bottom: 8px; }
+#finished-title { color: #e8e0d0; font-size: 1.4rem; margin-bottom: 4px; }
+#finished-sub   { color: #7a7a8c; font-size: 0.85rem; margin-bottom: 24px; }
+#finished-pct   { font-size: 3.5rem; font-weight: 700; color: #c8a96e; margin-bottom: 4px; }
+#finished-detail { color: #9090a0; font-size: 0.9rem; }
+#finished-pct-wrap {
+background: #0f1117; border-radius: 12px;
+padding: 24px; margin-bottom: 24px;
+}
+#finished-grid {
+display: grid; grid-template-columns: 1fr 1fr 1fr;
+gap: 10px; margin-bottom: 24px;
+}
+.fin-cell {
+border-radius: 8px; padding: 12px;
+}
+.fin-cell.green { background: #2d4a2d; border: 1px solid rgba(111,207,111,0.2); }
+.fin-cell.red   { background: #4a2d2d; border: 1px solid rgba(207,111,111,0.2); }
+.fin-cell.blue  { background: #2d2d4a; border: 1px solid rgba(111,111,207,0.2); }
+.fin-num { font-size: 1.5rem; font-weight: 700; }
+.fin-cell.green .fin-num { color: #6fcf6f; }
+.fin-cell.red   .fin-num { color: #cf6f6f; }
+.fin-cell.blue  .fin-num { color: #6f6fcf; }
+.fin-label { font-size: 0.75rem; }
+.fin-cell.green .fin-label { color: rgba(111,207,111,0.7); }
+.fin-cell.red   .fin-label { color: rgba(207,111,111,0.7); }
+.fin-cell.blue  .fin-label { color: rgba(111,111,207,0.7); }
+#finished-msg { color: #7a7a8c; font-size: 0.8rem; margin-bottom: 24px; }
+.fin-btn {
+width: 100%; padding: 14px; border-radius: 8px;
+font-size: 0.95rem; cursor: pointer; margin-bottom: 8px;
+font-family: Georgia, serif;
+}
+.fin-btn.primary { background: #c8a96e; border: none; color: #0f1117; font-weight: 700; }
+.fin-btn.secondary { background: transparent; border: 1px solid #2a2d3a; color: #9090a0; }
+
+/* ── Loading ── */
+#loading {
+min-height: 100vh; display: flex;
+align-items: center; justify-content: center;
+flex-direction: column; gap: 8px;
+}
+#loading p { color: #c8a96e; font-size: 1rem; }
+#loading small { color: #4a4a5a; font-size: 0.8rem; }
+</style>
+
+</head>
+<body>
+
+<!-- Loading -->
+
+<div id="loading">
+  <p>Carregando seu progresso...</p>
+  <small>Recuperando respostas salvas</small>
+</div>
+
+<!-- Quiz -->
+
+<div id="quiz" style="display:none">
+  <div id="header">
+    <div id="header-inner">
+      <div>
+        <h1>CFP® · Módulo IV</h1>
+        <p>✓ Progresso salvo automaticamente no seu dispositivo</p>
+      </div>
+      <div id="header-right">
+        <span id="counter">1 / 70</span>
+        <span id="score-badge">✓ 0</span>
+        <button id="btn-reset" onclick="confirmReset()">🗑 Zerar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="progress-bar-wrap">
+    <div id="progress-bar" style="width:0%"></div>
+  </div>
+
+  <div id="filters">
+    <div id="filters-inner">
+      <button class="filter-btn active" onclick="setFilter(0)">Todos (70)</button>
+      <button class="filter-btn" onclick="setFilter(1)">Simulado 1</button>
+      <button class="filter-btn" onclick="setFilter(2)">Simulado 2</button>
+      <button class="filter-btn" onclick="setFilter(3)">Simulado 3</button>
+      <button class="filter-btn" onclick="setFilter(4)">Simulado 4</button>
+      <button class="filter-btn" onclick="setFilter(5)">Simulado 5</button>
+    </div>
+  </div>
+
+  <div id="map-wrap">
+    <div id="map-inner">
+      <div id="map-dots"></div>
+      <div id="map-legend">
+        <span>🟩 Certa</span>
+        <span>🟥 Errada</span>
+        <span>🟨 Vista</span>
+        <span>⬛ Não vista</span>
+        <span id="map-count">0/70 respondidas</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="q-badges">
+      <span class="badge badge-sim" id="badge-sim">Simulado 1 · Q1</span>
+      <span class="badge badge-id"  id="badge-id">[441103]</span>
+    </div>
+    <div id="q-card">
+      <p id="q-text"></p>
+    </div>
+    <div id="alts"></div>
+    <div id="feedback">
+      <div id="feedback-title"></div>
+      <p id="feedback-text"></p>
+    </div>
+    <div id="nav">
+      <button id="btn-prev" onclick="goPrev()">← Anterior</button>
+      <button id="btn-confirm" onclick="confirmAnswer()" disabled>Confirmar Resposta</button>
+      <button id="btn-reveal" onclick="revealAnswer()">👁 Ver</button>
+    </div>
+  </div>
+</div>
+
+<!-- Finished -->
+
+<div id="finished-screen">
+  <div id="finished-card">
+    <div id="finished-emoji">🏆</div>
+    <h2 id="finished-title">Resultado Final</h2>
+    <p id="finished-sub">Módulo IV – Gestão de Riscos & Seguros · CFP®</p>
+    <div id="finished-pct-wrap">
+      <div id="finished-pct">0%</div>
+      <div id="finished-detail">0 de 0 questões corretas</div>
+    </div>
+    <div id="finished-grid">
+      <div class="fin-cell green"><div class="fin-num" id="fin-correct">0</div><div class="fin-label">✓ Certas</div></div>
+      <div class="fin-cell red">  <div class="fin-num" id="fin-wrong">0</div>  <div class="fin-label">✗ Erradas</div></div>
+      <div class="fin-cell blue"> <div class="fin-num" id="fin-skip">0</div>   <div class="fin-label">— Puladas</div></div>
+    </div>
+    <p id="finished-msg"></p>
+    <button class="fin-btn primary"    onclick="doReset()">Recomeçar do Zero</button>
+    <button class="fin-btn secondary"  onclick="reviewAnswers()">Revisar Respostas</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const ALL_QUESTIONS = [
+  {sim:1,num:1,id:"441103",g:"D",alts:["I e II, apenas","I e III, apenas","II e III, apenas","I, II e III"],e:"Após receber uma proposta de seguro empresarial, Marcelo achou o prêmio muito elevado. Com o objetivo de reduzir o risco de incidente nas instalações de sua empresa, ele poderia adotar as seguintes medidas:\n\nI – Instalar sprinklers em todos os ambientes.\nII – Criar um comitê de combate a incêndio internamente.\nIII – Realizar treinamentos de segurança contra incêndio para a sua equipe.\n\nEstá correto o que se afirma em:"},
+  {sim:1,num:2,id:"443109",g:"A",alts:["I, apenas.","II, apenas.","I e II, apenas.","I, II e III."],e:"Um imóvel no valor de R$ 20.000.000,00 foi segurado pela seguradora \"RToro S/A\", que tem como limite técnico a capacidade de responsabilizar-se por R$ 5 milhões do capital segurado total. Para atender a necessidade da apólice através de pulverização das responsabilidades, a \"RToro S/A\" tem como alternativa:\n\nI – Resseguro de R$ 15 milhões com uma Resseguradora;\nII – Cosseguro com outras seguradoras até somarem o total do capital segurado;\nIII – Acionar a comissão de membros da SUSEP, composta por 5 membros da Diretoria, para que a mesma, juntamente com a IRB Brasil Resseguradora, para assumirem o excedente descoberto.\n\nEstá correto o que se afirma em:"},
+  {sim:1,num:3,id:"415343",g:"B",alts:["I, apenas.","I e II, apenas.","II e III, apenas.","I, II e III."],e:"Durante a conversa com seu corretor de seguros, Guilherme comentou que deseja financiar um imóvel, mas tem dúvidas sobre o seguro habitacional. Diante desse comentário, o corretor lhe informa que:\n\nI – Caso ele morra ou fique inválido permanentemente, o seguro irá quitar o saldo devedor com a instituição financeira na qual ele financiou o imóvel.\nII – É um seguro obrigatório, a menos que deseje comprar à vista o imóvel.\nIII – Ele irá cobrir danos aos bens danificados e ao imóvel causados por incêndio, queda de raio, explosão, vendaval, desmoronamento total ou parcial de paredes, vigas ou outra parte estrutural do imóvel.\n\nEstá correto o que se afirma em:"},
+  {sim:1,num:4,id:"415327",g:"B",alts:["I e II, apenas.","I e III, apenas.","II e III, apenas.","I, II e III."],e:"João foi na sua agência e deseja contratar um financiamento imobiliário, mas tem algumas dúvidas sobre o seguro habitacional. Desta forma, você diz que:\n\nI – Além de contratar o seguro habitacional, ele pode contratar um seguro residencial para proteção dos bens em seu interior.\nII – O seguro habitacional é um seguro opcional para o João.\nIII – Esse seguro cobre danos físicos causados por incêndio, queda de raio, explosão, vendaval, desmoronamento de paredes ou outra parte estrutural.\n\nEstá correto o que se afirma em:"},
+  {sim:1,num:5,id:"445153",g:"A",alts:["I.","III.","I e II.","II e III."],e:"Com relação a seguros de vida, pode-se afirmar que:\n\nI – um indivíduo pode contratar quantas apólices de seguro de vida desejar, em diversas seguradoras, não havendo limite legal ou restrição para a quantidade de apólices que uma pessoa pode firmar, desde que esteja em conformidade com as políticas das seguradoras.\nII – quando o segurado falece, o valor do capital segurado a ser pago aos beneficiários estará sujeito a cobrir eventuais dívidas deixadas pelo contratante, com os credores tendo a prioridade no recebimento de parte desse valor, antes que ele seja repassado integralmente aos beneficiários.\nIII – o capital segurado, ao ser recebido pelos beneficiários no evento de falecimento do segurado, estará sujeito à incidência de Imposto de Renda, mas isento da cobrança do ITCMD.\n\nEstá correto o que se afirma APENAS em:"},
+  {sim:1,num:6,id:"445134",g:"D",alts:["Ele irá receber o seguro por DIT no valor de R$ 60 mil.","Ele irá receber o seguro por DIT no valor de R$ 90 mil.","Ele irá receber o seguro por DIT no valor de R$ 90 mil, descontado do IR na fonte.","Ele não irá receber o valor do seguro."],e:"Um médico contratou um seguro de vida com cobertura de Diárias por Incapacidade Temporária (DIT) com valor de cada diária estipulada no contrato de R$ 3.000,00 e franquia de 10 dias. Durante a vigência da sua apólice, a doença COVID foi declarada como uma pandemia pela OMS e o médico decide se afastar por causa do distanciamento social por 30 dias. Em relação ao seguro, podemos afirmar que:"},
+  {sim:1,num:7,id:"445144",g:"C",alts:["Um plano de assistência a saúde, pois é amplamente acessível a toda a família.","Qualquer tipo de seguro de vida, vide que não há diferença entre preços nos seguros de vida, exceto se for classificado como vida inteira.","Um seguro de vida resgatável, pois há congelamento de faixa etária, sem atualização de prêmio por faixa etária, podendo realizar resgate sobre a reserva matemática, caso seja necessário.","Seguro de vida temporário, porque este tipo de seguro é sempre o de menor custo e seu custo de vida não permite ter outro tipo de seguro."],e:"Neto mora na casa de seus pais, sendo que eles são seus dependentes na sua declaração do imposto de renda (DIR-PF). Neto tem bastante cuidado em manter uma renda cuja qual consiga proporcionar uma boa vida, tanto para ele, quanto para seus pais, vide que seu salário não é muito alto e ele precisa controlar suas despesas. Diante disso, ele marcou uma consulta com um profissional CFP® para saber qual o seguro mais apropriado a ser escolhido, vide a sua situação atual. Com isso, dentre as alternativas abaixo, o profissional deveria aconselhar:"},
+  {sim:1,num:8,id:"445155",g:"D",alts:["I e II.","I e III.","II e III.","III."],e:"João, casado sob o regime de comunhão universal de bens, pai de dois filhos menores de idade, deseja contratar uma apólice de seguro de vida. Ele pretende nomear exclusivamente seus dois filhos como beneficiários da apólice, sem incluir sua esposa. Considere as seguintes afirmações:\n\nI – Mesmo que o contratante nomeie apenas seus filhos como beneficiários da apólice, sua esposa, por ser casada em comunhão universal de bens, terá direito a uma parcela da indenização no caso de falecimento do indivíduo.\nII – Os beneficiários nomeados na apólice de seguro de vida receberão o valor total do capital segurado, porém precisarão pagar o ITCMD sobre esse montante.\nIII – O contratante poderá alterar os beneficiários indicados na apólice a qualquer momento, sem precisar obter a permissão ou o consentimento dos beneficiários já indicados.\n\nEstá correto o que se afirma APENAS em:"},
+  {sim:1,num:9,id:"445301",g:"C",alts:["I, II e III.","II e III, apenas.","I e II, apenas.","I, apenas."],e:"Um indivíduo adquiriu um veículo por meio de um financiamento integral via CDC e contratou uma apólice de seguros cobrindo colisão, incêndio e roubo, no valor de R$ 100 mil. Após um grave acidente, o veículo foi classificado como perda total. Como o veículo está alienado fiduciariamente à instituição financeira, o segurado tem as seguintes opções:\n\nI – Pode optar por quitar toda a dívida restante com a instituição financeira antes de prosseguir com o recebimento da indenização.\nII – Pode solicitar uma declaração formal do saldo devedor atual da financeira e instruir a seguradora a efetuar o pagamento diretamente à instituição financeira, garantindo que qualquer valor residual seja repassado ao segurado.\nIII – É possível que o segurado entregue o boletim de ocorrência à seguradora e receba o valor total da indenização diretamente, ficando responsável por utilizar parte desse montante para quitar a dívida pendente com a financeira.\n\nEstá correto o que se afirma APENAS em:"},
+  {sim:1,num:10,id:"445309",g:"C",alts:["R$ 20.000,00","R$ 50.000,00","R$ 5.000,00","Nada, pois já teve um sinistro coberto por esta apólice."],e:"A casa de um cliente seu foi assaltada e levaram uma quantia aproximada de R$ 45.000,00 de seus bens. Ele recebe esta indenização, dado que possuía uma cobertura de R$ 50.000,00. Um mês depois deste assalto, sua casa é assaltada novamente, sendo que sua apólice ainda continuava vigente. Sabendo que o valor aproximado dos bens roubados desta vez foi R$ 20.000,00, o valor que seu cliente receberá da seguradora será de:"},
+  {sim:1,num:11,id:"445330",g:"B",alts:["I, apenas.","I e II, apenas.","II e III, apenas.","I, II e III."],e:"Considere as seguintes afirmativas sobre o Seguro Rural e suas modalidades:\n\nI – A modalidade chamada de Seguro Aquícola, garante indenização por morte e/ou outros riscos inerentes à animais aquáticos em consequência de acidentes e doenças.\nII – O Seguro Pecuário tem por objetivo cobrir os danos diretos ou indiretos ao animal destinado à produção, englobando todas as fases de criação, bem como aos animais de trabalho destinados a sela, trabalho por tração e transporte no manejo da fazenda.\nIII – É um seguro para proteger-se contra perdas decorrentes principalmente de fenômenos climáticos adversos ao seu patrimônio rural, inclusive o crédito para comercialização desses produtos, mas sem cobrir a vida do produtor rural.\n\nEstá correto o que se afirma em:"},
+  {sim:1,num:12,id:"445341",g:"B",alts:["I, apenas.","I e II, apenas.","II e III, apenas.","I, II e III."],e:"Considere as seguintes afirmativas sobre o seguro RCFV (Responsabilidade Civil Facultativa de Veículos):\n\nI – Garante a indenização dos danos materiais e/ou corporais causados a terceiros pelo veículo segurado.\nII – Prazo prescricional desse tipo de seguro, sendo uma reclamação do segurado contra seguradora, é de um ano.\nIII – Garante cobertura para pessoas transportadas no veículo segurado, inclusive o seu condutor, no momento de um acidente.\n\nEstá correto o que se afirma em:"},
+  {sim:1,num:13,id:"445347",g:"D",alts:["Fernando não será obrigado a arcar com as despesas do terceiro.","A seguradora irá indenizar o terceiro pelos danos obtidos, até o limite da apólice do veículo, cabendo a Fernando pagar valores que estiverem acima deste limite.","Por se tratar de um abalroamento, a seguradora não irá arcar os prejuízos com o terceiro, sendo de responsabilidade do Fernando.","Fernando terá que arcar com a indenização do terceiro."],e:"Fernando, engenheiro, com dois filhos, se envolveu em um acidente por abalroamento, onde ele assumiu a culpa pelos danos causados ao veículo do terceiro. Antes do acidente, havia contratado um seguro de automóvel contra roubo, um seguro DMHO (Despesas Médicas) e DIH (Diárias por Internação Hospitalar). Neste caso, podemos afirmar que:"},
+  {sim:1,num:14,id:"446113",g:"A",alts:["Na DIR-PF de 2023, Guilherme irá declarar um recebimento total de R$ 150 mil como isento de imposto de renda, devido ao pagamento das indenizações dos seguros.","Na DIR-PF de 2023, Guilherme irá declarar um recebimento de R$ 50 mil como isento de IR, pois os seguros AP estão classificados na modalidade de pessoas. Já o valor recebido pelo veículo, ele irá declarar os R$ 100 mil, mas R$ 30 mil como ganho de capital.","Como os pagamentos de seguros são classificados como indenizações e isento de imposto de renda, não há necessidade declarar tais valores na DIR-PF de 2023.","Se a seguradora descobrir que Guilherme pagou um valor abaixo do valor da apólice no veículo, ela poderá entrar na Justiça para pagar no máximo R$ 70.000,00."],e:"No ano de 2022, Guilherme contratou dois seguros com a mesma seguradora: um para acidentes pessoais (AP) e outro para o seu veículo que ele comprou de uma concessionária por R$ 70 mil. Certo dia, ele sofre um acidente no trânsito, tendo uma perda total no seu automóvel. Diante da situação, a seguradora deposita R$ 50 mil referente ao seguro AP e R$ 100 mil referente ao seguro do automóvel. Com relação ao recebimento, podemos afirmar que:"},
+
+  {sim:2,num:1,id:"442107",g:"C",alts:["R$ 2.526.000,00","R$ 2.346.000,00","R$ 2.316.000,00","R$ 2.136.000,00"],e:"Um homem de 45 anos, casado e com dois filhos adolescentes, deseja garantir que sua família possa manter o padrão de vida atual por pelo menos 12 anos, caso ele venha a faltar.\n\n• Valor a mercado do imóvel a ser transferido aos herdeiros: R$ 1.500.000,00\n• Despesas anuais com condomínio e IPTU: R$ 18.000,00\n• Investimento educacional dos filhos: R$ 70.000,00 ao ano\n• Custos com alimentação, vestuário e saúde: R$ 90.000,00 por ano\n• Seguro de vida atual: R$ 15.000,00 por ano\n• Honorários advocatícios: 8% do valor do imóvel\n• Alíquota do ITCMD: 4%\n\nConsidere os valores constantes por 12 anos e não inclua o custo de oportunidade. O valor da apólice contratada deverá ser:"},
+  {sim:2,num:2,id:"443131",g:"B",alts:["Operação onde todos os participantes contribuem com um valor relativamente baixo, em relação ao bem segurado, para que a pessoa que tenha o prejuízo naquele período receba a indenização.","Operação de transferência de riscos de uma cedente, com vistas a sua própria proteção, para um ou mais resseguradores, através de contratos automáticos ou facultativos.","Operação de transferência de riscos de segurado, com vistas a sua própria proteção, para uma ou mais seguradoras, sempre com aval do segurado.","Operação onde se transfere a apólice de um segurado para outro seguradora, com aval da seguradora."],e:"Podemos caracterizar uma operação de resseguro como:"},
+  {sim:2,num:3,id:"101152",g:"A",alts:["I, apenas.","I e II, apenas.","II e III, apenas.","I, II e III."],e:"Considere as seguintes afirmativas sobre a SUSEP:\n\nI – Atua no sentido de proteger a captação de poupança que se efetua através das operações de seguro, previdência privada aberta, de capitalização e resseguro.\nII – Fixa as características gerais dos contratos de seguro, previdência privada aberta, capitalização e resseguro.\nIII – Disciplina a corretagem do mercado e a profissão do corretor.\n\nEstá correto o que se afirma em:"},
+  {sim:2,num:4,id:"444117",g:"B",alts:["Alteração","Endosso","Proposta","Rescisão"],e:"De acordo com a CNSP, o documento emitido pela Seguradora, por intermédio do qual são alterados dados e condições de uma apólice, de comum acordo com o Segurado, se chama:"},
+  {sim:2,num:5,id:"444202",g:"A",alts:["R$ 557.000,00","R$ 1.200.000,00","R$ 2.600.000,00","R$ 5.600.000,00"],e:"Rafael fez um seguro com cobertura relativa com valor máximo de garantia de R$ 2.600.000,00. Ocorrido o sinistro, o bem foi avaliado em R$ 5.600.000,00 e o valor do dano sendo de R$ 1.200.000,00. Desta forma, o valor da indenização será aproximadamente de:"},
+  {sim:2,num:6,id:"444212",g:"D",alts:["A seguradora não irá cobrir, pois está nítido que o segurado cometeu fraude, pois descobriu a doença após apenas 29 dias, antes de completar o período de graça.","A seguradora não irá cobrir, pois havendo doença pré-existente, não haverá cobertura da apólice.","A seguradora irá cobrir, contanto que se comprove que a doença foi adquirida após a contratação.","A seguradora irá cobrir, a não ser que se seja comprovado a má-fé do segurado."],e:"José contratou um Seguro de vida com cobertura de doenças graves. Após 29 dias da contratação, o segurado descobre uma doença que está coberta na apólice. Nesse caso:"},
+  {sim:2,num:7,id:"445136",g:"B",alts:["III e IV","I, II e III","I, II e IV","I, II, III e IV"],e:"João é um médico que está preocupado caso não consiga exercer sua profissão. Em uma consulta com um profissional CFP®, foi lhe recomendado os seguintes seguros:\n\nI – Seguro de Acidentes Pessoais\nII – Diária por Incapacidade Temporária (DIT)\nIII – Diárias por Internação Hospitalar (DIH)\nIV – Seguro de vida temporário\n\nEstá correto o que se afirma apenas em:"},
+  {sim:2,num:8,id:"445138",g:"D",alts:["I, apenas.","I e III, apenas.","II e III, apenas.","I, II e III."],e:"Considere as seguintes afirmativas sobre o Seguro Educacional:\n\nI – Tem como objetivo auxiliar no pagamento das despesas com educação do beneficiário.\nII – Os eventos seguráveis podem ser por perda de renda, morte ou invalidez do responsável financeiro, podendo ser o próprio aluno desde que o mesmo tenha no mínimo 16 anos e seja o responsável pelo pagamento.\nIII – O pagamento da indenização, referente exclusivamente às mensalidades escolares, poderá ser feito diretamente ao estabelecimento de ensino, desde que haja prévia anuência do responsável pelo estudante.\n\nEstá correto o que se afirma em:"},
+  {sim:2,num:9,id:"445141",g:"C",alts:["Seguro Acidentes Pessoais e Seguro Judicial.","Seguro Dotal Misto e Responsabilidade Civil.","Diária por Incapacidade Temporária (DIT) e Responsabilidade Civil.","Diária por Incapacidade Temporária (DIT) e Diárias por Internação Hospitalar (DIH)."],e:"Eduardo é um médico muito conceituado, considerado o melhor cirurgião plástico de toda a região. Ele informa que está preocupado com dois fatores: primeiro, ficar impossibilitado temporariamente de exercer sua profissão, diminuindo sua renda; segundo, sofrer uma ação judicial por algum erro em um procedimento cirúrgico. Diante desses riscos, você deveria recomendar a Eduardo, respectivamente, a contratação de quais seguros?"},
+  {sim:2,num:10,id:"445143",g:"D",alts:["A assistência funeral é uma modalidade do seguro de pessoas, mas com coberturas muito inferiores comparado com um seguro de vida.","Na assistência funeral a seguradora reembolsa os beneficiários com os custos do funeral, sem limite de valor.","No auxílio funeral, a seguradora reembolsa os beneficiários os custos do funeral que tiveram até o limite do capital segurado, devendo ser do rol de empresas que a seguradora disponibiliza previamente.","No auxílio funeral, os beneficiários escolhem a empresa para prestar o devido serviço, com a seguradora reembolsando futuramente os mesmos."],e:"Dentre as alternativas abaixo, a diferença entre Seguro Auxílio Funeral e Assistência Funeral é que:"},
+  {sim:2,num:11,id:"445302",g:"A",alts:["R$ 800.000,00, referente ao valor da casa.","R$ 1.000.000,00, referente ao valor do seguro.","R$ 1.300.000,00, referente ao valor total da residência.","R$ 500.000,00, referente ao seguro contratado, deduzido do valor do terreno."],e:"Guilherme fez um seguro residencial com cobertura no valor de R$ 1.000.000,00. Após um incêndio, a residência foi avaliada em R$ 1.300.000,00, sendo R$ 800 mil referente ao valor da construção da casa e R$ 500 mil o valor do terreno. Desta forma, qual será o valor da indenização que a seguradora pagará?"},
+  {sim:2,num:12,id:"445115",g:"B",alts:["Seguro de acidentes pessoais e seguro de vida vitalício.","Seguro de acidentes pessoais e seguro de responsabilidade civil.","Seguro de vida inteira e seguro saúde.","Seguro de vida temporário e seguro saúde."],e:"Gabriel, 65 anos, casado, pai de dois filhos, acaba de se aposentar e irá viver com a renda da sua aposentadoria. Seus filhos ainda estão estudando e tanto eles, quanto a sua esposa são seus dependentes. Ele nunca contratou nenhum tipo de seguro, pois sempre teve pouca capacidade de poupança. Diante das alternativas abaixo, você, um profissional CFP®, recomendaria que ele contratasse:"},
+  {sim:2,num:13,id:"445331",g:"B",alts:["Seguro Garantia Contratual.","Seguro Garantia Judicial.","Seguro Prestamista.","Seguro Responsabilidade Civil."],e:"Em uma reunião com seu Planejador Financeiro CFP®, especialista em Gestão de Risco & Seguros, Fábio comenta que tem receio de processos, tanto na esfera administrativa quanto na judicial, desejando se proteger de possíveis depósitos judiciais, penhora de bens e fianças bancárias. Desta forma, o profissional deveria recomendar a contratação de um:"},
+  {sim:2,num:14,id:"445339",g:"C",alts:["Seguro Garantia Judicial","Seguro Garantia Fiança","Seguro de Responsabilidade Civil D&O","Seguro Acidentes Pessoais"],e:"Neto, um respeitável empresário, soube que a fábrica do seu principal concorrente pegou fogo e diversos funcionários vieram a falecer. Os Diretores foram acusados por falta de diligência, sofrendo processos na pessoa física. Neto, preocupado, realizou uma consulta junto a seu corretor de seguros com o objetivo de proteger o patrimônio pessoal dos executivos da companhia de ocorrência similar. Desta forma, o profissional lhe informou que o seguro mais adequado é o:"},
+
+  {sim:3,num:1,id:"201128",g:"A",alts:["I, apenas.","I e II, apenas.","II e III, apenas.","I, II e III."],e:"Compete privativamente ao Conselho Nacional de Seguros Privados - CNSP:\n\nI – Regular a constituição, organização, funcionamento e fiscalização dos que exercerem atividades subordinadas ao seu respectivo mercado, bem como a aplicação das penalidades previstas.\nII – Fixar as diretrizes e normas da política de seguros públicos e privados.\nIII – Disciplinar a corretagem de seguros e a profissão do corretor (Assessore de Investimentos).\n\nEstá correto o que se afirma em:"},
+  {sim:3,num:2,id:"444114",g:"B",alts:["A seguradora deverá, obrigatoriamente, garantir a indenização ao segurado, vide que recebeu os prêmio.","A seguradora recebe o prêmio pago pelo segurado e em contrapartida, deverá cobrir o sinistro estipulado em contrato.","A seguradora recebe o prêmio pago pelo segurado e em contrapartida, deverá cobrir o qualquer tipo sinistro.","O contrato será regulamentado pela SUSEP e protegido por uma resseguradora."],e:"Um contrato bilateral no seguro, significa que:"},
+  {sim:3,num:3,id:"444115",g:"C",alts:["A compensação pecuniária restará inadimplente, uma vez que a entidade seguradora manifestou sua reticência em assumir a contingência.","Em virtude do infortúnio que ceifou a vida de José durante o período de carência, impera justificada recusa no pagamento da indenização.","Porquanto tenha ocorrido a aceitação tácita por parte da seguradora, impera a inequívoca obrigação de honrar a indenização pactuada.","Em face do infortúnio que ceifou a vida de José antecipadamente à apreciação da seguradora, patenteia-se a justificada recusa no cumprimento da indenização."],e:"No dia 11/05/2021, José formalizou um contrato de seguro de vida, com cláusula de carência de 90 dias. Um infortúnio ocorreu em 21/05/2021, quando José veio a óbito em virtude de um acidente. Em 28/05/2021, a seguradora recusou-se a assumir o risco previsto na apólice. No dia 27/05/2021, a família enlutada comunicou à seguradora o fatídico evento. Nesse caso:"},
+  {sim:3,num:4,id:"445148",g:"B",alts:["Zero, pois o DIT somente cobre acidentes causados durante o trabalho.","R$ 8.100,00, pois descontou os 8 dias da franquia.","R$ 10.500,00, pois ultrapassou os 8 dias da franquia.","R$ 8.925,00, pois ultrapassou os 8 dias da franquia, descontando os 15% de imposto devido na fonte."],e:"Ronaldo é um dentista muito cauteloso que possui um DIT (Diária por Incapacidade Temporária) com cobertura de R$ 300,00 por dia e franquia de 8 dias. Certo dia, Ronaldo sofre um acidente em casa, ficando impossibilitado de exercer sua profissão por 35 dias. Diante dessa situação, a seguradora lhe indenizou o total de:"},
+  {sim:3,num:5,id:"445150",g:"B",alts:["I, apenas","I e II, apenas","II e III, apenas","I, II e III"],e:"Um cliente faleceu após 15 dias internado no hospital, deixando uma despesa de US$ 9 mil. No entanto, ele possuía dois seguros viagem com diferentes características de cobertura. Com base nas informações apresentadas na questão, está correto o que se afirma em:"},
+  {sim:3,num:6,id:"445208",g:"B",alts:["I, apenas.","I e II, apenas.","II e III, apenas.","I, II e III."],e:"A Agência Nacional de Saúde Suplementar (ANS) tem por finalidade institucional promover a defesa do interesse público na assistência suplementar à saúde, regulando as operadoras setoriais. Compete a ela:\n\nI – Estabelecer as características gerais dos instrumentos contratuais utilizados na atividade das operadoras.\nII – Fixar critérios para os procedimentos de credenciamento e descredenciamento de prestadores de serviço às operadoras.\nIII – Fiscalizar as atividades das operadoras de planos públicos e privados de assistência à saúde.\n\nEstá correto o que se afirma em:"},
+  {sim:3,num:7,id:"445209",g:"D",alts:["Quando se tratar de um plano individual ou familiar o percentual máximo de reajuste é definido pela Susep.","Quando se tratar de um plano individual ou familiar a seguradora tem livre arbítrio para definir o quanto deseja reajustar o respectivo plano, não havendo interferência de órgãos fiscalizadores.","Nos planos coletivos empresariais ou por adesão, quando houver 30 ou menos beneficiários, o percentual de reajuste poderá ser individualizado a cada beneficiário, sendo tratado como um plano individual ou familiar.","Nos planos coletivos empresariais ou por adesão, quando houver mais de 30 beneficiários, o percentual de reajuste será definido em negociação entre as operadoras e as pessoas jurídicas contratantes."],e:"Com relação ao seguro saúde, podemos afirmar que:"},
+  {sim:3,num:8,id:"445303",g:"B",alts:["Menor valor para o veículo (casco) e menor cobertura para danos a terceiros.","Menor valor para o veículo (casco) e maior cobertura para danos a terceiros.","Maior valor para o veículo (casco) e menor cobertura para danos a terceiros.","Maior valor para o veículo (casco) e maior cobertura para danos a terceiros."],e:"Um cliente está adquirindo um veículo com valor de R$ 100.000,00 e deseja contratar um seguro automóvel pagando o menor prêmio possível, mas informa que se preocupa caso seja considerado culpado em eventual acidente de trânsito. A recomendação correta seria:"},
+  {sim:3,num:9,id:"445349",g:"C",alts:["I, apenas.","II, apenas.","II e III, apenas.","I, II e III."],e:"Com relação ao Seguro Garantia, podemos afirmar que:\n\nI – Não poderá ser utilizado para execução de contratos com a União ou Estados.\nII – Poderá ocorrer alterações no Seguro Garantia para que acompanhe as alterações no objeto principal caso tenha sido definido no documento que serviu de base para a aceitação do risco pela seguradora.\nIII – O prazo da vigência da apólice deve ser igual ao prazo da vigência da obrigação garantida.\n\nEstá correto o que se afirma em:"},
+  {sim:3,num:10,id:"445350",g:"B",alts:["R$ 30.000,00","R$ 40.500,00","R$ 45.000,00","R$ 100.000,00"],e:"Renato comprou uma casa na praia para passar os finais de semana com a família. Um vendaval causou o destelhamento da casa, danos elétricos, além de quebrar os vidros de algumas janelas. Sua apólice possui:\n\n• Limite Máximo de Garantia (LMG): R$ 100.000,00\n• Franquia Dedutível: R$ 4.500,00\n• Cobertura básica + Cobertura adicional: Danos ao patrimônio\n\nForam constatados danos de R$ 15.000,00 aos vidros, R$ 25.000,00 ao telhado e R$ 5.000,00 à parte elétrica. O valor que Renato irá receber da Seguradora será de:"},
+  {sim:3,num:11,id:"445351",g:"D",alts:["I, apenas","II, apenas","II e III, apenas","I, II e III"],e:"Com relação à cobertura \"Veículo Zero Km\", podemos afirmar que:\n\nI – Tem como objetivo garantir ao segurado a indenização em valor equivalente ao veículo Zero Km, por um período de até doze meses.\nII – O prazo mínimo para este tipo de cobertura é de 90 dias.\nIII – Somente poderá ser contratado mediante a apresentação da Nota Fiscal de compra do veículo, emitido por concessionária ou distribuidor autorizado.\n\nEstá correto o que se afirma em:"},
+  {sim:3,num:12,id:"445352",g:"D",alts:["não pagará, pois empregadas domésticas não estão cobertas no seguro Responsabilidade Civil Familiar, apenas no Responsabilidade Civil Empregados.","não pagará, pois o RCF cobre apenas danos corporais ou morais a terceiros.","não pagará, pois este tipo de seguro protege os danos sofridos pelos seus familiares e não por danos causados por seus familiares.","pagará o valor do dano causado até o limite da apólice."],e:"Victório, casado, pai de 2 filhos, contratou uma empregada doméstica para manter seu apartamento em ordem. Ele possui seguro de vida, seguro residencial e seguro Responsabilidade Civil Familiar (RCF). Certo dia, sua empregada derruba, acidentalmente, um vaso de planta que cai em cima do carro do vizinho, causando um prejuízo no veículo. Victório liga para o seu corretor e pede para acionar o seu seguro RCF. O corretor lhe informa que a seguradora:"},
+  {sim:3,num:13,id:"445353",g:"A",alts:["A seguradora irá cobrir o dano, vide que este tipo de evento está coberto no seguro rural (agrícola).","A seguradora irá cobrir o dano, sendo considerado perda total, pois o dano foi maior que 75% da plantação.","A seguradora não irá cobrir o dano, pois o seguro rural (agrícola) somente pode ser acionado quando atinge 100% da plantação.","A seguradora não cobrirá o dano, vide que as coberturas englobadas são decorrentes apenas de fenômenos meteorológicos."],e:"Flávio, um agricultor, está na fase de plantio do seu arroz. Para a sua proteção, ele contratou uma das modalidades do Seguro Rural. Alguns meses depois, a plantação de Flávio foi atingida por uma praga, ocasionando a perda de 80% do plantio. Neste caso, podemos afirmar que:"},
+  {sim:3,num:14,id:"446114",g:"D",alts:["não será tributado, pois indenização de seguros de vida são isentos de imposto de renda.","pagará IRPF sobre o valor resgatado.","não pagará IRPF, mas será tributado pelo IOF.","pagará IRPF sobre o rendimento."],e:"Rafael, solteiro, sem filhos, tem como seus dependentes, seu pai e sua mãe que já são idosos. Preocupado com a possibilidade de vir a falecer antes dos dois, Rafael contratou um seguro de vida resgatável. Após alguns anos, seus pais vêm a falecer. Como Rafael não tem mais nenhum dependente, decidiu resgatar o valor do PMBAC. Com relação ao imposto de renda, podemos afirmar que Rafael:"},
+
+  {sim:4,num:1,id:"442101",g:"A",alts:["R$ 1.542.000,00","R$ 1.642.000,00","R$ 2.042.000,00","R$ 2.142.000,00"],e:"Seu cliente deseja proteger sua família em qualquer eventualidade durante 20 anos. Você coletou as seguintes informações:\n\n• Patrimônio em imóveis (moradia): R$ 300.000,00\n• Plano de Previdência VGBL: R$ 500.000,00\n• Despesas Escolares: R$ 30.000,00 por ano\n• Alimentação: R$ 30.000,00 por ano\n• Despesas complementares: R$ 45.000,00 por ano, sendo R$ 5.000,00 em prêmio anual do seguro\n• 10% Honorários Advocatícios\n• 4% ITCMD\n\nConsiderando os valores das despesas sendo constantes e sem considerar o custo de oportunidade, o valor a ser assegurado é de:"},
+  {sim:4,num:2,id:"443128",g:"D",alts:["R$ 12.500,00","R$ 15.000,00","R$ 18.000,00","R$ 18.750,00"],e:"Considere os seguintes dados de um seguro:\n\n• Capital Segurado: R$ 100.000.000,00\n• Taxa anual: 0,015%\n• Carregamento comercial: 20%, incluindo despesas administrativas e corretagem\n• IOF: Zero\n\nDesta forma, o prêmio comercial deste seguro foi de:"},
+  {sim:4,num:3,id:"443130",g:"B",alts:["Que o lucro originado do pagamento de prêmios por segurados para um mesmo tipo de sinistro, será dividido entre todas as seguradoras dentro do 'pool' a qual os pagamentos se referem.","O risco das atividades cobertas pelo seguro é coberto por todos os segurados dentro de um 'pool' com caráter comunitário, ou seja, os segurados contribuem para cobrir uns aos outros em caso de sinistro de outros segurados.","Que o lucro advindo do pagamento de prêmios por segurados para um mesmo tipo de sinistro é dividido entre todos os segurados que não tiveram que acionar nenhum sinistro dentro do 'pool' a qual os pagamentos se referem.","Que havendo uma apólice através de cosseguro, as seguradoras irão dividir o lucro e dos pagamentos dos sinistros entre todos."],e:"Em relação ao conceito de mutualismo, podemos afirmar que significa:"},
+  {sim:4,num:4,id:"444209",g:"D",alts:["Não irá pagar a indenização, pois como a doença foi descoberta antes de completar o período de graça (30 dias), a seguradora tem o direito de cancelar o contrato.","Não irá pagar a indenização, pois fica nítido que o segurado cometeu fraude, mentindo dados na DPS, vide que descobriu a doença após apenas 29 dias.","Irá pagar a indenização, desde que o segurado prove que não omitiu informações na DPS (Declaração Pessoal de Saúde).","Irá pagar a indenização, a não ser que a seguradora prove que o câncer era pré-existente e que o segurado omitiu informações sobre a doença na DPS."],e:"Antônio contratou um seguro de vida com cobertura de doenças graves. Após 29 dias da sua contratação, este segurado descobre que está com câncer. Sabendo que esta doença está coberta na sua apólice, ele aciona a sua seguradora. Diante disso, a seguradora:"},
+  {sim:4,num:5,id:"444211",g:"D",alts:["A empresa receberá 100% de cada apólice.","A empresa receberá o valor da maior apólice.","A empresa receberá o valor da menor apólice.","Proporcional ao valor de cada seguradora."],e:"A M&O Soluções empresariais contratou dois seguros para proteger seus imóveis no valor total de R$ 180.000,00. Um deles de R$ 100.000,00 e outro de R$ 80.000,00. Após a ocorrência de um sinistro no valor de R$ 50.000,00, a M&O acionou os seguros para receber a indenização. Nesse caso, como ficará o pagamento do sinistro?"},
+  {sim:4,num:6,id:"445102",g:"C",alts:["Seguro compreensivo empresarial, tendo como beneficiários os demais sócios.","Seguro compreensivo empresarial, tendo como beneficiária a própria empresa.","Seguro de vida para cada sócio, tendo como beneficiários os demais sócios.","Seguro de vida para cada sócio, tendo como beneficiária a própria empresa."],e:"Durante uma reunião com o conselho administrativo de uma empresa limitada (LTDA), surge a dúvida de como ficaria o processo sucessório, caso um dos sócios viesse a falecer. Um profissional CFP® apresenta a solução de fazerem uma alteração no estatuto social da companhia, colocando como obrigatoriedade a compra da parte do sócio falecido pelos sócios remanescentes. Além disso, ele orienta a contratação de uma apólice paga pela própria empresa, cuja indenização será a solução para a liquidez dos recursos. Em relação a este seguro, o profissional CFP® orientou um:"},
+  {sim:4,num:7,id:"445118",g:"C",alts:["I, apenas.","I e II, apenas.","II e III, apenas.","I, II e III."],e:"Um profissional liberal contratou um seguro de Acidentes Pessoais com cobertura de DIT, com valor de cada diária de R$ 500,00. Uma semana após fazer o seguro, ele quebra a mão e fica sem trabalhar por sete dias. Ao solicitar a indenização do seguro, a seguradora negou o devido pagamento. As justificativas legais possíveis à recusa de pagamento seriam:\n\nI – O segurado estava cinco dias atrasado com o pagamento de seus prêmios.\nII – A cobertura DIT pode ter sido contratada com franquia superior a 7 dias.\nIII – O segurado se lesionou durante a participação de uma competição esportiva.\n\nEstá correto o que se afirma em:"},
+  {sim:4,num:8,id:"445126",g:"D",alts:["R$ 100.000,00, referente ao seguro de Acidentes Pessoais.","R$ 200.000,00, referente ao seguro de vida em Grupo.","R$ 300.000,00, referente aos dois seguros contratados.","Zero."],e:"Durante a primeira reunião com seu novo cliente, ele lhe contou que acaba de contratar (há exatos 10 dias) dois seguros de vida com carência de 12 meses, sendo seus filhos os beneficiários. O primeiro foi um seguro de vida em grupo com cobertura de R$ 200.000,00. Já o segundo, foi um seguro de Acidentes Pessoais com valor da apólice de R$ 100.000,00. Após 10 meses dessa reunião, seu cliente sofre um AVC e vem a falecer. Diante destas informações, você informa a família que a seguradora irá pagar:"},
+  {sim:4,num:9,id:"445139",g:"D",alts:["I, apenas.","I e III, apenas.","II e III, apenas.","I, II e III."],e:"O Seguro Viagem Coronavírus (Covid-19) pode cobrir:\n\nI – Remarcação de voo e até mesmo a ida e permanência de um acompanhante, caso seja recomendado pelo médico, desde que gerados pelo Covid.\nII – Custos com hospedagem e despesas pela prorrogação da estadia em viagem por conta do Covid, caso o segurado não possa retornar.\nIII – Despesas médicas e hospitalares causados por Covid.\n\nEstá correto o que se afirma em:"},
+  {sim:4,num:10,id:"445149",g:"A",alts:["I, II, IV e V","I, III, IV e VI","II, III, V e VI","I, II, III e V"],e:"Rafael e Bruna, casados e ambos dentistas, possuem dois filhos em idade escolar. São proprietários de um imóvel residencial e de um consultório, ambos já quitados. Em uma consulta com um profissional CFP, foi lhes recomendado os seguintes seguros:\n\nI – Seguro saúde.\nII – Seguro de vida.\nIII – Seguro habitacional.\nIV – Seguro residencial.\nV – Seguro de equipamentos.\nVI – Seguro prestamista.\n\nEstá correto o que afirma em:"},
+  {sim:4,num:11,id:"445210",g:"B",alts:["I, apenas.","I e II, apenas.","II e III, apenas.","I, II e III."],e:"Com relação ao reajuste dos planos de saúde individuais ou familiares, considere as seguintes afirmativas:\n\nI – As operadoras não podem aplicar um percentual mais alto do que o autorizado, mas são livres para adotar índices inferiores ao divulgado pelo órgão responsável.\nII – O Índice de Reajuste dos Planos Individuais (IRPI) combina o Índice de Valor das Despesas Assistenciais (IVDA) com o Índice de Preços ao Consumidor Amplo (IPCA), descontado o subitem Plano de Saúde.\nIII – O índice de reajuste autorizado pela SUSEP pode ser aplicado somente a partir da data de aniversário de cada contrato.\n\nEstá correto o que se afirma em:"},
+  {sim:4,num:12,id:"445325",g:"B",alts:["R$ 22.500,00 e R$ 22.500,00","R$ 22.500,00 e R$ 25.000,00","R$ 25.000,00 e R$ 22.500,00","R$ 25.000,00 e R$ 25.000,00"],e:"Um cliente contrata um seguro automóvel:\n\n• Valor de Cobertura da Apólice: R$ 45.000,00\n• Valor da Franquia: R$ 2.500,00\n\nApós um acidente, foi constatado um valor de reparo de R$ 25.000,00. Qual o valor que a seguradora irá arcar neste sinistro em uma franquia dedutível ou em uma franquia simples, nessa respectiva ordem?"},
+  {sim:4,num:13,id:"445346",g:"C",alts:["Garante o recebimento de valores em caso de mora, rescisão arbitrária ou moratória geral decretada pelas autoridades do país devedor.","Assegura o pagamento de valores em caso de guerras, revoluções ou catástrofes naturais.","Garante a proteção cambial ao exportador em caso de valorização da moeda local (desvalorização do dólar perante ao real).","Assegura o pagamento quando o financiador, exportador ou banco financiador, não recebe seus créditos concedidos ao importador."],e:"Com relação ao Seguro de Crédito à Exportação (SCE), é incorreto que:"},
+  {sim:4,num:14,id:"446112",g:"B",alts:["0,00% e 0,00%","0,00% e 0,38%","0,38% e 0,00%","0,38% e 0,38%"],e:"Enilton fez um seguro de vida do tipo resgatável. Analisando a sua apólice, percebe-se que o IOF cobrado no prêmio pela parte da sobrevivência e pela parte da indenização por morte, seriam:"},
+
+  {sim:5,num:1,id:"442106",g:"A",alts:["R$ 562.200,00","R$ 1.077.000,00","R$ 1.208.300,00","R$ 1.523.800,00"],e:"Antônio, 35 anos, possui um seguro de acidentes pessoais com cobertura de R$ 400.000,00 (prêmio anual de R$ 1.500,00) e um seguro de vida de R$ 400.000,00 (prêmio de R$ 5.000,00 por ano). Seus gastos anuais: Despesas gerais R$ 40.000,00 | Alimentação R$ 38.000,00 | Educação R$ 25.000,00. Honorários advocatícios de 10% e ITCMD de 4%.\n\nAntônio consulta um profissional CFP® para simular a contratação de um seguro de vida adicional em caso de morte por AVC ou infarto, que cubra as despesas da família por 13 anos na sua ausência. A cobertura deste novo seguro deve ser de:"},
+  {sim:5,num:2,id:"443107",g:"C",alts:["todas as seguradoras simultaneamente para receber a indenização diretamente de cada uma.","a Seguradora líder e receber a indenização total dela, que por sua vez cobrará as responsabilidades das demais seguradoras.","a Seguradora líder, que acionará as demais para o pagamento proporcional da indenização.","SUSEP para posteriormente, receber o valor individualmente de cada seguradora."],e:"André decide contratar um cosseguro para seu imóvel de alto padrão, dividindo o risco entre três seguradoras: Seguradora A (líder, 25%), Seguradora B (40%) e Seguradora C (35%). Após um incêndio, André deseja receber a indenização. Sabendo que seu contrato foi feito sob o regime de cosseguro, André deve notificar:"},
+  {sim:5,num:3,id:"444118",g:"C",alts:["20% para o cônjuge e 80% dividido entre os filhos.","25% para o cônjuge e 75% dividido entre os filhos.","50% para o cônjuge e 50% dividido entre os filhos.","100% dividido entre os filhos."],e:"Rodrigo possui um seguro de vida com cobertura de R$ 1.000.000,00 e não estipulou beneficiários em sua apólice. Ele é casado e possui 4 filhos, todos desse mesmo casamento. Caso Rodrigo faleça por morte natural, a indenização seria paga aos seus herdeiros em quais proporções:"},
+  {sim:5,num:4,id:"444119",g:"D",alts:["I, apenas.","I e II, apenas.","II e III, apenas.","I, II e III."],e:"Considere as seguintes afirmativas em um seguro de vida coletivo:\n\nI – A empresa contratante é chamada de Estipulante e representa os segurados perante a seguradora.\nII – Prêmio contributário é aquele pago pelo segurado e o prêmio não contributário é pago pela empresa.\nIII – A contratação do seguro de vida coletivo não é obrigatória para as empresas, com exceção de casos especiais, como em acordos coletivos de trabalho.\n\nEstá correto o que se afirma em:"},
+  {sim:5,num:5,id:"445152",g:"D",alts:["não haverá indenização, pois até o momento, não existe comprovação de incapacidade pela doença.","a seguradora reembolsaria as despesas gastas até o momento, mediante apresentação de laudo médico.","Gustavo receberia a indenização total do seguro, independente da fase em que a doença se encontra.","Gustavo receberia a indenização do seguro, conforme tabela de cálculo de indenização descrita nas condições gerais do seguro."],e:"Gustavo contratou um seguro para doenças graves, que possuía cobertura para Câncer. Após 6 meses, foi diagnosticado com Câncer em condição inicial e notificou a seguradora, que qualificava a doença em três fases: leve, média ou avançada. Em relação a sua apólice, é correto afirmar que:"},
+  {sim:5,num:6,id:"445156",g:"C",alts:["R$ 20.000,00.","R$ 25.000,00.","R$ 45.000,00.","R$ 100.000,00."],e:"João contratou um seguro dotal misto em outubro de 2021, com cobertura de R$ 100.000,00 por sobrevivência e indenização de R$ 20.000,00 em caso de morte para seus beneficiários. Além disso, está previsto no contrato que, em caso de falecimento, o PMBAC será pago. Após 10 meses da emissão da apólice, João falece em decorrência de um câncer. Sabendo que no momento da sua morte o valor acumulado era de R$ 25.000,00, os seus beneficiários receberão o equivalente a:"},
+  {sim:5,num:7,id:"445158",g:"C",alts:["I.","II.","I e II.","II e III."],e:"João deseja contratar um seguro de vida com coberturas adicionais de IFPD e ILPD. Após consultar um especialista, surgiram as seguintes explicações:\n\nI – A cobertura de IFPD garante o pagamento da indenização quando o segurado fica totalmente incapacitado de realizar qualquer atividade da vida diária, como comer, vestir-se ou locomover-se, de forma independente.\nII – A cobertura de ILPD garante a indenização se o segurado ficar incapacitado de exercer sua profissão ou atividade laboral específica, mas pode ainda realizar outras atividades fora da sua área de especialização.\nIII – Ambos os tipos de seguro garantem indenização em caso de qualquer incapacidade temporária, desde que o segurado esteja sob tratamento médico.\n\nEstá correto o que se afirma APENAS em:"},
+  {sim:5,num:8,id:"445342",g:"A",alts:["o seguro não pagará, pois ele avançou com o carro na enchente e agravou o risco.","o seguro não pagará, pois seguro auto não cobre perda total causados por alagamentos ou enchentes.","o seguro pagará, pois ele é obrigado a cobrir todo o tipo de risco causado pela natureza.","o seguro pagará, desde que ele omita toda a situação, dizendo que quem avançou na enchente foi um 'sequestrador'."],e:"A cidade de Porto Alegre estava sob forte chuva, alagando diversas ruas. Bruno estava dirigindo sua caminhonete 4x4 e, quando estava a 100 metros da sua casa, viu que a sua rua estava completamente alagada. Carros menores ao seu redor haviam desistido de prosseguir, mas Bruno decidiu avançar com o veículo. No entanto, o veículo não conseguiu concluir o trajeto, causando a perda total do mesmo. Bruno liga para o seu corretor e pede para acionar o seu seguro auto. O corretor lhe informa que:"},
+  {sim:5,num:9,id:"445356",g:"A",alts:["a indenização cobriria João e todos os envolvidos no acidente pela cobertura do APP.","João, sua esposa e sua filha, seriam cobertos pelo APP e os demais seriam cobertos pelo RCF-V.","todos seriam cobertos pelo RCF-V.","não seriam cobertos por nenhum dos seguros contratados."],e:"João possui um seguro de automóvel compreensível, com cobertura adicional de Acidentes Pessoais de Passageiros (APP) e Responsabilidade Civil Facultativa de Veículos (RCF-V). Certo dia, foi buscar sua esposa, sua filha e duas amigas no parque e na volta para casa, se envolveu em um acidente, onde todos os ocupantes do seu veículo foram feridos. Ao acionar a seguradora, recebeu a resposta de que:"},
+  {sim:5,num:10,id:"445357",g:"C",alts:["Seguro de Responsabilidade Civil – Profissional","Seguro Garantia Judicial","Seguro de Responsabilidade Civil D&O","Seguro Patrimonial Empresarial"],e:"Carlos está desenvolvendo um projeto de venture capital em parceria com a empresa Bull Capital e está preocupado com possíveis obrigações legais, judiciais e administrativas que possam surgir em decorrência de suas decisões como gestor do projeto, desejando proteger seu patrimônio pessoal. O profissional CFP® recomendou que Carlos contratasse:"},
+  {sim:5,num:11,id:"445358",g:"A",alts:["o aluguel e contratando cobertura adicional, a água, a luz, o IPTU e a multa rescisória.","o aluguel e a multa rescisória e contratando cobertura adicional, água, luz, IPTU.","a água, a luz, o IPTU e a multa rescisória e contratando cobertura adicional, o aluguel.","o aluguel, multa rescisória, água, luz e IPTU."],e:"Dona Maria possui um imóvel que aluga para complementar sua renda. Recentemente, enfrentou problemas com um inquilino inadimplente que não pagou aluguel, água, luz, IPTU e saiu antes do fim do contrato sem pagar a multa por rescisão. Seu planejador financeiro CFP® a orientou corretamente que o seguro fiança locatícia protegeria, como cobertura básica:"},
+  {sim:5,num:12,id:"445359",g:"C",alts:["I.","II.","I e III.","II e III."],e:"Com relação ao Seguro Rural Agrícola, considere as seguintes afirmativas:\n\nI – A cobertura pode ser calculada com base em uma unidade agrícola específica, que deverá estar delimitada por croqui georreferenciado.\nII – O beneficiário no seguro rural será sempre o proprietário da cultura segurada.\nIII – A seguradora poderá apurar os prejuízos de cada unidade agrícola separadamente, desde que esteja especificado na apólice.\n\nEstá correto o que se afirma APENAS em:"},
+  {sim:5,num:13,id:"445360",g:"A",alts:["os danos ao veículo seriam cobertos, mas o ressarcimento do muro não estaria coberto, pois o nexo causal entre Bruno e o acidente foi rompido pelo furto do veículo.","os danos ao veículo e ao muro seriam cobertos, pois o seguro compreensivo cobre tanto o veículo quanto danos causados a terceiros, independentemente da situação.","o seguro cobriria apenas o ressarcimento do muro, mas não os danos ao veículo, já que foi furtado e posteriormente recuperado.","nem os danos ao veículo nem ao muro estariam cobertos, pois o seguro compreensivo não cobre furtos."],e:"Bruno, um empresário de 45 anos, contratou um seguro de automóvel compreensivo, incluindo cobertura de danos materiais a terceiros. Certo dia, seu carro foi furtado e, dois dias depois, recuperado com grandes avarias. Durante o furto, os assaltantes colidiram o carro contra o muro de uma residência. A seguradora respondeu que:"},
+  {sim:5,num:14,id:"446115",g:"D",alts:["I, apenas.","I e II, apenas.","II e III, apenas.","I, II e III."],e:"A Receita Federal Brasileira isenta o pagamento de imposto de renda (IR) nos seguintes casos de indenizações do seguro de pessoas:\n\nI – Pecúlio pago por morte do segurado\nII – Indenizações por coberturas por invalidez\nIII – Renda por Diárias de incapacidade de Trabalho (DIT)\n\nEstá correto o que se afirma em:"},
+];
+
+const LETTERS = ["A","B","C","D"];
+const LS_KEY  = "cfp-mod4-v2";
+
+// ─────────────────────────────────────────────
+// STATE  (all persisted in localStorage)
+// ─────────────────────────────────────────────
+let state = {
+  filter:    0,        // 0=all, 1-5=simulado
+  curKey:    key(ALL_QUESTIONS[0]),
+  answers:   {},       // { "sim-num-id": "A"|"B"|"C"|"D"|null }
+  finished:  false,
+};
+
+function key(q) { return q.sim + "-" + q.num + "-" + q.id; }
+
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      state.filter   = s.filter   ?? 0;
+      state.curKey   = s.curKey   ?? key(ALL_QUESTIONS[0]);
+      state.answers  = s.answers  ?? {};
+      state.finished = s.finished ?? false;
+    }
+  } catch(e) {}
+}
+
+// ─────────────────────────────────────────────
+// DERIVED
+// ─────────────────────────────────────────────
+function visibleQuestions() {
+  return state.filter === 0 ? ALL_QUESTIONS
+    : ALL_QUESTIONS.filter(q => q.sim === state.filter);
+}
+
+function currentQ() {
+  const qs = visibleQuestions();
+  const q  = qs.find(q => key(q) === state.curKey);
+  return q || qs[0];
+}
+
+function currentIdx() {
+  const qs = visibleQuestions();
+  const i  = qs.findIndex(q => key(q) === state.curKey);
+  return i >= 0 ? i : 0;
+}
+
+function stats() {
+  let correct = 0, answered = 0;
+  for (const [k, ans] of Object.entries(state.answers)) {
+    const q = ALL_QUESTIONS.find(q => key(q) === k);
+    if (!q) continue;
+    answered++;
+    if (ans === q.g) correct++;
+  }
+  return { correct, answered };
+}
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function render() {
+  const qs    = visibleQuestions();
+  const q     = currentQ();
+  const idx   = currentIdx();
+  const k     = key(q);
+  const ans   = state.answers[k];
+  const revealed = ans !== undefined;
+  const chosen   = revealed ? ans : null;
+  const { correct, answered } = stats();
+
+  if (state.finished) {
+    renderFinished(correct, answered, qs.length);
+    return;
+  }
+
+  // show quiz, hide finished
+  document.getElementById("quiz").style.display = "block";
+  document.getElementById("finished-screen").style.display = "none";
+
+  // header
+  document.getElementById("counter").textContent = (idx+1) + " / " + qs.length;
+  document.getElementById("score-badge").textContent = "✓ " + correct;
+
+  // progress bar
+  document.getElementById("progress-bar").style.width =
+    (((idx+1) / qs.length) * 100) + "%";
+
+  // filters
+  document.querySelectorAll(".filter-btn").forEach((btn, i) => {
+    btn.classList.toggle("active", i === state.filter);
+  });
+
+  // map
+  const dotsEl = document.getElementById("map-dots");
+  dotsEl.innerHTML = "";
+  qs.forEach((qItem, i) => {
+    const k2  = key(qItem);
+    const a2  = state.answers[k2];
+    const dot = document.createElement("div");
+    dot.className = "dot";
+    if (a2 !== undefined) {
+      dot.classList.add(a2 === qItem.g ? "correct" : a2 === null ? "seen" : "wrong");
+    }
+    if (k2 === state.curKey) dot.classList.add("current");
+    dot.title = "Q" + qItem.num + " · Sim " + qItem.sim;
+    dot.onclick = () => goTo(i);
+    dotsEl.appendChild(dot);
+  });
+  document.getElementById("map-count").textContent =
+    answered + "/" + ALL_QUESTIONS.length + " respondidas no total";
+
+  // badge
+  document.getElementById("badge-sim").textContent =
+    "Simulado " + q.sim + "  ·  Q" + q.num;
+  document.getElementById("badge-id").textContent = "[" + q.id + "]";
+
+  // question text
+  document.getElementById("q-text").textContent = q.e;
+
+  // alternatives
+  const altsEl = document.getElementById("alts");
+  altsEl.innerHTML = "";
+  q.alts.forEach((text, i) => {
+    const letter = LETTERS[i];
+    const btn    = document.createElement("button");
+    btn.className = "alt-btn";
+    if (revealed) {
+      btn.classList.add("disabled");
+      if (letter === q.g)         btn.classList.add("correct");
+      else if (letter === chosen) btn.classList.add("wrong");
+      else                        btn.classList.add("dim");
+    } else {
+      btn.onclick = () => selectAlt(letter);
+    }
+
+    const circle = document.createElement("span");
+    circle.className = "letter-circle";
+    circle.textContent = letter;
+
+    const span = document.createElement("span");
+    span.className = "alt-text";
+    span.textContent = text;
+
+    btn.appendChild(circle);
+    btn.appendChild(span);
+
+    if (revealed && letter === q.g) {
+      const icon = document.createElement("span");
+      icon.className = "check-icon";
+      icon.textContent = "✓";
+      icon.style.color = "#4a9a4a";
+      btn.appendChild(icon);
+    } else if (revealed && letter === chosen && letter !== q.g) {
+      const icon = document.createElement("span");
+      icon.className = "check-icon";
+      icon.textContent = "✗";
+      icon.style.color = "#9a4a4a";
+      btn.appendChild(icon);
+    }
+
+    altsEl.appendChild(btn);
+  });
+
+  // feedback
+  const fb = document.getElementById("feedback");
+  if (revealed) {
+    fb.style.display = "block";
+    fb.className = chosen === q.g ? "correct" : "wrong";
+    const title = document.getElementById("feedback-title");
+    title.innerHTML = (chosen === q.g ? "✅ " : "❌ ") +
+      (chosen === q.g ? "Resposta Correta!" :
+       chosen === null ? "Gabarito: " + q.g :
+       "Resposta Errada · Gabarito: " + q.g);
+    document.getElementById("feedback-text").innerHTML =
+      "A alternativa correta é a <strong>" + q.g + "</strong>. " +
+      "Consulte a apostila do Módulo IV para revisar este tema.";
+  } else {
+    fb.style.display = "none";
+  }
+
+  // nav buttons
+  const btnPrev    = document.getElementById("btn-prev");
+  const btnConfirm = document.getElementById("btn-confirm");
+  const btnReveal  = document.getElementById("btn-reveal");
+  const btnNext    = document.getElementById("btn-next");
+
+  btnPrev.disabled = idx === 0;
+
+  if (!revealed) {
+    btnConfirm.style.display = "block";
+    btnReveal.style.display  = "block";
+    btnNext.style.display    = "none";
+    // confirm enabled only if something selected (track via data attr)
+    const pending = btnConfirm.dataset.selected;
+    btnConfirm.disabled = !pending;
+  } else {
+    btnConfirm.style.display = "none";
+    btnReveal.style.display  = "none";
+    btnNext.style.display    = "block";
+    btnNext.textContent = idx < qs.length - 1 ? "Próxima →" : "Ver Resultado";
+  }
+}
+
+function renderFinished(correct, answered, total) {
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("finished-screen").style.display = "flex";
+
+  const pct = answered > 0 ? Math.round(correct / answered * 100) : 0;
+  document.getElementById("finished-emoji").textContent =
+    pct >= 70 ? "🏆" : pct >= 50 ? "📚" : "💪";
+  document.getElementById("finished-pct").textContent = pct + "%";
+  document.getElementById("finished-detail").textContent =
+    correct + " de " + answered + " questões respondidas corretamente";
+  document.getElementById("fin-correct").textContent = correct;
+  document.getElementById("fin-wrong").textContent   = answered - correct;
+  document.getElementById("fin-skip").textContent    = total - answered;
+  document.getElementById("finished-msg").textContent =
+    pct >= 70
+      ? "Ótimo desempenho! Você está bem preparado para o exame CFP®."
+      : "Continue estudando. Revise os tópicos com mais erro e tente novamente!";
+}
+
+// ─────────────────────────────────────────────
+// ACTIONS
+// ─────────────────────────────────────────────
+
+// track selected letter on confirm button
+let _pendingLetter = null;
+
+function selectAlt(letter) {
+  _pendingLetter = letter;
+  // update button highlight without full re-render
+  document.querySelectorAll(".alt-btn").forEach((btn, i) => {
+    btn.classList.toggle("selected", LETTERS[i] === letter);
+  });
+  document.getElementById("btn-confirm").disabled = false;
+  document.getElementById("btn-confirm").dataset.selected = letter;
+}
+
+function confirmAnswer() {
+  if (!_pendingLetter) return;
+  const q = currentQ();
+  state.answers[key(q)] = _pendingLetter;
+  _pendingLetter = null;
+  save();
+  render();
+}
+
+function revealAnswer() {
+  const q = currentQ();
+  const k = key(q);
+  if (state.answers[k] === undefined) state.answers[k] = null;
+  save();
+  render();
+}
+
+function goTo(i) {
+  const qs = visibleQuestions();
+  if (i < 0 || i >= qs.length) return;
+  _pendingLetter = null;
+  state.curKey = key(qs[i]);
+  save();
+  render();
+}
+
+function goPrev() { goTo(currentIdx() - 1); }
+
+function goNext() {
+  const qs  = visibleQuestions();
+  const idx = currentIdx();
+  if (idx < qs.length - 1) {
+    goTo(idx + 1);
+  } else {
+    state.finished = true;
+    save();
+    render();
+  }
+}
+
+function setFilter(sim) {
+  state.filter   = sim;
+  state.finished = false;
+  const qs       = visibleQuestions();
+  _pendingLetter = null;
+  // go to first question of new filter
+  if (qs.length > 0) state.curKey = key(qs[0]);
+  save();
+  render();
+}
+
+function confirmReset() {
+  if (confirm("Tem certeza que quer apagar todo o progresso e recomeçar do zero?")) {
+    doReset();
+  }
+}
+
+function doReset() {
+  state = { filter:0, curKey: key(ALL_QUESTIONS[0]), answers:{}, finished:false };
+  _pendingLetter = null;
+  try { localStorage.removeItem(LS_KEY); } catch(e) {}
+  render();
+}
+
+function reviewAnswers() {
+  state.finished = false;
+  state.curKey   = key(visibleQuestions()[0]);
+  save();
+  render();
+}
+
+// ─────────────────────────────────────────────
+// BOOT
+// ─────────────────────────────────────────────
+document.addEventListener("DOMContentLoaded", () => {
+  load();
+  document.getElementById("loading").style.display = "none";
+  render();
+});
+
+// Wire up static buttons
+document.getElementById("btn-prev").addEventListener("click", goPrev);
+document.getElementById("btn-confirm").addEventListener("click", confirmAnswer);
+document.getElementById("btn-reveal").addEventListener("click", revealAnswer);
+document.getElementById("btn-next").addEventListener("click", goNext);
+</script>
+
+</body>
+</html>
